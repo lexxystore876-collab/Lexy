@@ -8,7 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Ekstrak zip bila ada
-        run: if [ -f LexxyAutoClicker.zip ]; then unzip -o LexxyAutoClicker.zip; fi
+        run: |
+          shopt -s nullglob
+          for z in *.zip; do unzip -o "$z"; done
+          echo "Isi repository:"; find . -not -path './.git*' | head -50
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,7 +21,12 @@ jobs:
           gradle-version: '8.7'
       - name: Build
         run: |
-          if [ -d LexxyAutoClicker ]; then cd LexxyAutoClicker; fi
+          f=$(find . -name settings.gradle | head -1)
+          if [ -z "$f" ]; then
+            echo "::error::Proyek tidak ditemukan. Unggah LexxyAutoClicker.zip ke repository."
+            exit 1
+          fi
+          cd "$(dirname "$f")"
           gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
